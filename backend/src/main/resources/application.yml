@@ -1,0 +1,110 @@
+spring:
+  application:
+    name: jobsprint-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/jobsprint?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    username: ${MYSQL_USER:jobsprint_app}
+    password: ${MYSQL_PASSWORD:change_me_db_password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 3
+      connection-timeout: 30000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:false}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  health:
+    mail:
+      enabled: ${MAIL_HEALTH_CHECK_ENABLED:false}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{requestId:-none}] %logger{36} - %msg%n"
+  level:
+    com.jobsprint: INFO
+    org.springframework.security: WARN
+
+jobsprint:
+  app-base-url: ${APP_BASE_URL:http://localhost:5173}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  security:
+    jwt-secret: ${JWT_SECRET:change_me_use_a_long_random_256_bit_secret_key_for_jobsprint_dev_only}
+    access-expiration-minutes: ${JWT_ACCESS_EXPIRATION_MINUTES:15}
+    refresh-expiration-days: ${JWT_REFRESH_EXPIRATION_DAYS:14}
+    cookie-secure: ${COOKIE_SECURE:false}
+    cookie-same-site: ${COOKIE_SAME_SITE:Lax}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      auth-requests-per-minute: ${RATE_LIMIT_AUTH_RPM:20}
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:no-reply@jobsprint.local}
+  storage:
+    upload-dir: ${UPLOAD_DIR:./data/uploads}
+    max-avatar-size-bytes: ${MAX_AVATAR_SIZE_BYTES:2097152}
+  seed:
+    enabled: ${JOBSPRINT_SEED_ENABLED:false}
+  scheduler:
+    enabled: ${JOBSPRINT_SCHEDULER_ENABLED:true}
+    reminder-cron: ${JOBSPRINT_REMINDER_CRON:0 */15 * * * *}
+  ai:
+    enabled: ${JOBSPRINT_AI_ENABLED:false}
+    provider: ${JOBSPRINT_AI_PROVIDER:openai-compatible}
+    api-url: ${JOBSPRINT_AI_API_URL:https://api.openai.com/v1/chat/completions}
+    api-key: ${JOBSPRINT_AI_API_KEY:}
+    model: ${JOBSPRINT_AI_MODEL:gpt-4o-mini}
